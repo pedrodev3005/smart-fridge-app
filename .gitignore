@@ -34,3 +34,8 @@ vision/images/*
 
 # Database
 *.db
+
+# Environment variables
+.env
+.env.*
+!.env.example
