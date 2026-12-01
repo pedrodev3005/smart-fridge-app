@@ -11,41 +11,41 @@ import Home from './pages/Home'
 import Inventory from './pages/Inventory'
 import Recipes from './pages/Recipes'
 import System from './pages/System'
-import UnknownProduct from './pages/UnknownProduct'
-
-import './App.css'
+import Products from './pages/Products'
+import History from './pages/History'
+import PendingPage from './pages/PendingPage'
+import More from './pages/More'
 
 import {
   getInventory,
   getProducts,
   getEvents,
-  getUnknownProducts
+  getUnknownProducts,
 } from './services/api'
 
-import Products from './pages/Products'
-
-import History from './pages/History'
-
-import Pending from './pages/Pending'
+import './App.css'
 
 function App() {
   const [inventario, setInventario] = useState([])
-const [catalogo, setCatalogo] = useState([])
-const [carregandoCatalogo, setCarregandoCatalogo] = useState(true)
-const [erroCatalogo, setErroCatalogo] = useState(false)
-const [carregandoInventario, setCarregandoInventario] = useState(true)
-const [erroInventario, setErroInventario] = useState(false)
-const [eventos, setEventos] = useState([])
-const [carregandoEventos, setCarregandoEventos] = useState(true)
-const [erroEventos, setErroEventos] = useState(false)
-const [pendencias, setPendencias] = useState([])
-const [carregandoPendencias, setCarregandoPendencias] = useState(true)
-const [erroPendencias, setErroPendencias] = useState(false)
+  const [carregandoInventario, setCarregandoInventario] = useState(true)
+  const [erroInventario, setErroInventario] = useState(false)
 
-useEffect(() => {
+  const [catalogo, setCatalogo] = useState([])
+  const [carregandoCatalogo, setCarregandoCatalogo] = useState(true)
+  const [erroCatalogo, setErroCatalogo] = useState(false)
+
+  const [eventos, setEventos] = useState([])
+  const [carregandoEventos, setCarregandoEventos] = useState(true)
+  const [erroEventos, setErroEventos] = useState(false)
+
+  const [pendencias, setPendencias] = useState([])
+  const [carregandoPendencias, setCarregandoPendencias] = useState(true)
+  const [erroPendencias, setErroPendencias] = useState(false)
+
   async function carregarInventario() {
     try {
       const data = await getInventory()
+
       setInventario(data)
       setErroInventario(false)
     } catch (error) {
@@ -56,30 +56,24 @@ useEffect(() => {
     }
   }
 
-  carregarInventario()
-}, [])
+  async function carregarProdutos() {
+    try {
+      const data = await getProducts()
 
-async function carregarProdutos() {
-  try {
-    const data = await getProducts()
-    setCatalogo(data)
-    setErroCatalogo(false)
-  } catch (error) {
-    console.error('Erro ao carregar produtos:', error)
-    setErroCatalogo(true)
-  } finally {
-    setCarregandoCatalogo(false)
+      setCatalogo(data)
+      setErroCatalogo(false)
+    } catch (error) {
+      console.error('Erro ao carregar produtos:', error)
+      setErroCatalogo(true)
+    } finally {
+      setCarregandoCatalogo(false)
+    }
   }
-}
 
-useEffect(() => {
-  carregarProdutos()
-}, [])
-
-useEffect(() => {
   async function carregarEventos() {
     try {
       const data = await getEvents()
+
       setEventos(data)
       setErroEventos(false)
     } catch (error) {
@@ -90,69 +84,26 @@ useEffect(() => {
     }
   }
 
-  carregarEventos()
-}, [])
+  async function carregarPendencias() {
+    try {
+      const data = await getUnknownProducts()
 
-async function carregarPendencias() {
-  try {
-    const data = await getUnknownProducts()
-    setPendencias(data)
-    setErroPendencias(false)
-  } catch (error) {
-    console.error('Erro ao carregar pendências:', error)
-    setErroPendencias(true)
-  } finally {
-    setCarregandoPendencias(false)
-  }
-}
-
-useEffect(() => {
-  carregarPendencias()
-}, [])
-
-  const [produtos, setProdutos] = useState([
-    {
-      id: 1,
-      nome: 'Leite',
-      categoria: 'Laticínios',
-      status: 'Disponível',
-    },
-    {
-      id: 2,
-      nome: 'Ovos',
-      categoria: 'Proteínas',
-      status: 'Disponível',
-    },
-    {
-      id: 3,
-      nome: 'Queijo',
-      categoria: 'Laticínios',
-      status: 'Disponível',
-    },
-    {
-      id: 4,
-      nome: 'Tomate',
-      categoria: 'Hortaliças',
-      status: 'Disponível',
-    },
-    {
-      id: 5,
-      nome: 'Iogurte',
-      categoria: 'Laticínios',
-      status: 'Disponível',
-    },
-  ])
-
-  function adicionarProduto(novoProduto) {
-    const produto = {
-      id: Date.now(),
-      nome: novoProduto.nome,
-      categoria: novoProduto.categoria,
-      status: 'Disponível',
+      setPendencias(data)
+      setErroPendencias(false)
+    } catch (error) {
+      console.error('Erro ao carregar pendências:', error)
+      setErroPendencias(true)
+    } finally {
+      setCarregandoPendencias(false)
     }
-
-    setProdutos([...produtos, produto])
   }
+
+  useEffect(() => {
+    carregarInventario()
+    carregarProdutos()
+    carregarEventos()
+    carregarPendencias()
+  }, [])
 
   return (
     <BrowserRouter>
@@ -165,7 +116,16 @@ useEffect(() => {
         <Routes>
           <Route
             path="/"
-            element={<Home produtos={produtos} />}
+            element={
+              <Home
+                inventario={inventario}
+                eventos={eventos}
+                pendencias={pendencias}
+                carregandoInventario={carregandoInventario}
+                carregandoEventos={carregandoEventos}
+                carregandoPendencias={carregandoPendencias}
+              />
+            }
           />
 
           <Route
@@ -173,8 +133,11 @@ useEffect(() => {
             element={
               <Inventory
                 produtos={inventario}
+                catalogo={catalogo}
                 carregando={carregandoInventario}
                 erro={erroInventario}
+                recarregarInventario={carregarInventario}
+                recarregarEventos={carregarEventos}
               />
             }
           />
@@ -185,8 +148,12 @@ useEffect(() => {
           />
 
           <Route
-            path="/sistema"
-            element={<System />}
+            path="/mais"
+            element={
+              <More
+                pendencias={pendencias}
+              />
+            }
           />
 
           <Route
@@ -215,23 +182,21 @@ useEffect(() => {
           <Route
             path="/pendencias"
             element={
-              <Pending
+              <PendingPage
                 pendencias={pendencias}
                 produtos={catalogo}
                 carregando={carregandoPendencias}
                 erro={erroPendencias}
                 recarregarPendencias={carregarPendencias}
+                recarregarInventario={carregarInventario}
+                recarregarEventos={carregarEventos}
               />
             }
           />
 
           <Route
-            path="/produto-desconhecido"
-            element={
-              <UnknownProduct
-                adicionarProduto={adicionarProduto}
-              />
-            }
+            path="/sistema"
+            element={<System />}
           />
         </Routes>
 
@@ -239,10 +204,7 @@ useEffect(() => {
           <NavLink to="/">Início</NavLink>
           <NavLink to="/inventario">Inventário</NavLink>
           <NavLink to="/receitas">Receitas</NavLink>
-          <NavLink to="/sistema">Sistema</NavLink>
-          <NavLink to="/produtos">Produtos</NavLink>
-          <NavLink to="/historico">Histórico</NavLink>
-          <NavLink to="/pendencias">Pendências</NavLink>
+          <NavLink to="/mais">Mais</NavLink>
         </nav>
       </div>
     </BrowserRouter>

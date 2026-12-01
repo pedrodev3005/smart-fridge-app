@@ -1,21 +1,31 @@
 import { useState } from 'react'
+
 import {
   createProduct,
-  createInventoryMovement
 } from '../services/api'
 
-function Products({ produtos, carregando, erro, recarregarProdutos }) {
+import Toast from '../components/Toast'
+
+function Products({
+  produtos,
+  carregando,
+  erro,
+  recarregarProdutos,
+}) {
   const [name, setName] = useState('')
   const [brand, setBrand] = useState('')
   const [category, setCategory] = useState('Não categorizado')
   const [salvando, setSalvando] = useState(false)
-  const [mensagem, setMensagem] = useState('')
+
+  const [toast, setToast] = useState({
+    mensagem: '',
+    tipo: 'sucesso',
+  })
 
   async function handleSubmit(event) {
     event.preventDefault()
 
     setSalvando(true)
-    setMensagem('')
 
     try {
       await createProduct({
@@ -24,14 +34,21 @@ function Products({ produtos, carregando, erro, recarregarProdutos }) {
         category,
       })
 
-      setMensagem('Produto cadastrado com sucesso.')
+      setToast({
+        mensagem: 'Produto cadastrado com sucesso.',
+        tipo: 'sucesso',
+      })
+
       setName('')
       setBrand('')
       setCategory('Não categorizado')
 
       await recarregarProdutos()
     } catch (error) {
-      setMensagem(error.message)
+      setToast({
+        mensagem: error.message,
+        tipo: 'erro',
+      })
     } finally {
       setSalvando(false)
     }
@@ -59,109 +76,141 @@ function Products({ produtos, carregando, erro, recarregarProdutos }) {
     )
   }
 
-  async function adicionarAoInventario(productId) {
-    try {
-        await createInventoryMovement({
-        product_id: productId,
-        movement_type: 'entry',
-        quantity: 1,
-        })
-
-        alert('1 unidade adicionada ao inventário.')
-    } catch (error) {
-        alert(error.message)
-    }
-    }
-
   return (
-    <main className="content">
-      <section className="card">
-        <div className="card-title">
-          <div>
-            <h2>Catálogo de produtos</h2>
-            <p>Produtos conhecidos pelo sistema.</p>
+    <>
+      <Toast
+        mensagem={toast.mensagem}
+        tipo={toast.tipo}
+        onClose={() =>
+          setToast({
+            mensagem: '',
+            tipo: 'sucesso',
+          })
+        }
+      />
+
+      <main className="content">
+        <section className="card">
+          <div className="card-title">
+            <div>
+              <h2>Catálogo de produtos</h2>
+              <p>Produtos conhecidos pelo sistema.</p>
+            </div>
+
+            <span className="inventory-count">
+              {produtos.length}{' '}
+              {produtos.length === 1
+                ? 'produto'
+                : 'produtos'}
+            </span>
           </div>
 
-          <span className="inventory-count">
-            {produtos.length} produtos
-          </span>
-        </div>
+          {produtos.length === 0 ? (
+            <p>Nenhum produto cadastrado.</p>
+          ) : (
+            <div className="inventory-list">
+              {produtos.map((produto) => (
+                <div
+                  className="inventory-item"
+                  key={produto.id}
+                >
+                  <div className="inventory-info">
+                    <strong>{produto.name}</strong>
 
-        {produtos.length === 0 ? (
-          <p>Nenhum produto cadastrado.</p>
-        ) : (
-          <div className="inventory-list">
-            {produtos.map((produto) => (
-              <div className="inventory-item" key={produto.id}>
-                <div className="inventory-info">
-                  <strong>{produto.name}</strong>
-                  <span>{produto.brand || 'Sem marca'}</span>
-                  <span>{produto.category}</span>
+                    <span>
+                      {produto.brand || 'Sem marca'}
+                    </span>
+
+                    <span>{produto.category}</span>
+                  </div>
                 </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-                <button
-                    type="button"
-                    onClick={() => adicionarAoInventario(produto.id)}
-                    >
-                    Adicionar 1 ao inventário
-                    </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="card">
-        <h2>Cadastrar produto</h2>
-
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label>Nome</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
+        <section className="card">
+          <div className="card-title">
+            <div>
+              <h2>Cadastrar produto</h2>
+              <p>
+                Adicione um novo produto ao catálogo do sistema.
+              </p>
+            </div>
           </div>
 
-          <div>
-            <label>Marca</label>
-            <input
-              type="text"
-              value={brand}
-              onChange={(event) => setBrand(event.target.value)}
-            />
-          </div>
+          <form onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="product-name">
+                Nome
+              </label>
 
-          <div>
-            <label>Categoria</label>
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
+              <input
+                id="product-name"
+                type="text"
+                value={name}
+                onChange={(event) =>
+                  setName(event.target.value)
+                }
+                placeholder="Ex.: Leite integral"
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="product-brand">
+                Marca
+              </label>
+
+              <input
+                id="product-brand"
+                type="text"
+                value={brand}
+                onChange={(event) =>
+                  setBrand(event.target.value)
+                }
+                placeholder="Ex.: Itambé"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="product-category">
+                Categoria
+              </label>
+
+              <select
+                id="product-category"
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value)
+                }
+              >
+                <option>Bebidas</option>
+                <option>Laticínios</option>
+                <option>Frutas</option>
+                <option>Verduras e legumes</option>
+                <option>Carnes</option>
+                <option>Ovos</option>
+                <option>Frios e embutidos</option>
+                <option>Doces</option>
+                <option>Molhos e condimentos</option>
+                <option>Outros</option>
+                <option>Não categorizado</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={salvando}
             >
-              <option>Bebidas</option>
-              <option>Laticínios</option>
-              <option>Frutas</option>
-              <option>Verduras e legumes</option>
-              <option>Carnes</option>
-              <option>Ovos</option>
-              <option>Frios e embutidos</option>
-              <option>Doces</option>
-              <option>Molhos e condimentos</option>
-              <option>Outros</option>
-              <option>Não categorizado</option>
-            </select>
-          </div>
-
-          <button type="submit" disabled={salvando}>
-            {salvando ? 'Cadastrando...' : 'Cadastrar produto'}
-          </button>
-        </form>
-
-        {mensagem && <p>{mensagem}</p>}
-      </section>
-    </main>
+              {salvando
+                ? 'Cadastrando...'
+                : 'Cadastrar produto'}
+            </button>
+          </form>
+        </section>
+      </main>
+    </>
   )
 }
 
