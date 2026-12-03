@@ -4,8 +4,15 @@ import re
 import subprocess
 import time
 import unicodedata
+import json
+
 
 from difflib import SequenceMatcher
+from integration.event_formatter import montar_interacao
+from integration.api_client import enviar_interacao
+
+# Controle de integração com o backend
+ENVIAR_PARA_API = False
 
 
 HF_TOKEN = os.environ.get("HF_TOKEN")
@@ -29,7 +36,18 @@ CAMINHO_DEPOIS = os.path.join(
 PROMPT = """
 Analise esta imagem de uma região de uma prateleira de geladeira.
 
-Primeiro determine se existe algum produto ou alimento visível nesta região.
+Primeiro determine se existe algum produto ou alimento fisicamente presente
+nesta região.
+
+Considere apenas objetos reais e claramente visíveis.
+
+Não interprete reflexos, sombras, manchas, iluminação, partes da geladeira
+ou elementos do fundo como produtos ou alimentos.
+
+Se não houver evidência visual suficiente de um produto real, considere
+a região vazia.
+
+Não invente produtos com base apenas na aparência do fundo.
 
 Se NÃO houver produto ou alimento, responda exatamente:
 
@@ -55,6 +73,22 @@ O campo Produto deve representar o alimento completo identificado,
 incluindo tipo e sabor quando puderem ser determinados com segurança.
 
 Não inclua volume, porcentagem ou frases promocionais no nome do produto.
+
+Identifique a marca somente quando houver evidência visual suficiente
+na embalagem, como nome, logotipo ou outro elemento distintivo.
+
+Não invente marcas nem deduza uma marca apenas pelo formato ou pelas
+cores da embalagem.
+
+Se o tipo de alimento estiver claro, mas a marca não puder ser
+identificada com segurança, informe Marca: Nenhuma.
+
+A confiança deve considerar a segurança da identificação do produto
+e da marca. Não informe confiança alta quando houver dúvidas relevantes
+sobre a identificação.
+
+Se o produto for reconhecido apenas de forma genérica, utilize
+confiança media ou baixa, conforme a evidência visual disponível.
 
 Se existir um produto, responda exatamente:
 
@@ -1116,6 +1150,35 @@ for i, evento in enumerate(
         mostrarProduto(
             evento["depois"]
         )
+
+# Preparação dos eventos para o backend
+
+interacao = montar_interacao(eventosFinais)
+
+print("\n")
+print("=========================")
+print("JSON PARA O BACKEND")
+print("=========================")
+
+if interacao is None:
+    print("Nenhum evento de inventário para enviar.")
+else:
+    print(
+        json.dumps(
+            interacao,
+            indent=2,
+            ensure_ascii=False
+        )
+    )
+# Envio dos eventos para o backend
+if ENVIAR_PARA_API and interacao is not None:
+    print("\nEnviando interação para o backend...")
+
+    resposta_api = enviar_interacao(interacao)
+
+    if resposta_api is not None:
+        print("Resposta do backend:")
+        print(json.dumps(resposta_api, indent=2, ensure_ascii=False))
 
 
 print(
