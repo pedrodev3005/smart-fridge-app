@@ -1,7 +1,10 @@
+import os
 import requests
 
-API_BASE_URL = "https://smart-fridge-api-n4wo.onrender.com"
-
+API_BASE_URL = os.environ.get(
+    "SMART_FRIDGE_API_URL",
+    "http://127.0.0.1:8000"
+)
 
 def enviar_interacao(interacao):
     if interacao is None:
