@@ -12,7 +12,7 @@ from integration.event_formatter import montar_interacao
 from integration.api_client import enviar_interacao
 
 # Controle de integração com o backend
-ENVIAR_PARA_API = False
+ENVIAR_PARA_API = True
 
 
 HF_TOKEN = os.environ.get("HF_TOKEN")
@@ -814,385 +814,387 @@ def mostrarProduto(produto):
 
 
 # =========================================================
-# PROGRAMA PRINCIPAL
+# PROCESSAMENTO PRINCIPAL
 # =========================================================
 
 
-imagemAntes = cv2.imread(
-    CAMINHO_ANTES
-)
+def processar_imagens(
+    caminho_antes=CAMINHO_ANTES,
+    caminho_depois=CAMINHO_DEPOIS,
+    exibir_janelas=True
+):
+    imagemAntes = cv2.imread(
+        caminho_antes
+    )
 
-imagemDepois = cv2.imread(
-    CAMINHO_DEPOIS
-)
+    imagemDepois = cv2.imread(
+        caminho_depois
+    )
 
 
-if imagemAntes is None:
+    if imagemAntes is None:
+        raise FileNotFoundError(
+            f"Não foi possível abrir a imagem ANTES: {caminho_antes}"
+        )
+
+        exit()
+
+
+    if imagemDepois is None:
+        raise FileNotFoundError(
+            f"Não foi possível abrir a imagem DEPOIS: {caminho_depois}"
+        )
+
+        exit()
+
+
+    if imagemAntes.shape != imagemDepois.shape:
+        raise ValueError(
+            "As imagens ANTES e DEPOIS precisam ter o mesmo tamanho."
+        )
+
+        exit()
+
+
+    print("Comparando imagens...")
+
+
+    contornos, mascara = detectarMudanca(
+        imagemAntes,
+        imagemDepois
+    )
+
 
     print(
-        f"Erro: não foi possível abrir "
-        f"{CAMINHO_ANTES}"
+        f"Contornos alterados encontrados: "
+        f"{len(contornos)}"
     )
 
-    exit()
+
+    if len(contornos) == 0:
+        print("Nenhuma mudança relevante encontrada.")
+        return []
+
+        exit()
 
 
-if imagemDepois is None:
+    caixasFundidas = fundirCaixas(
+        contornos
+    )
+
 
     print(
-        f"Erro: não foi possível abrir "
-        f"{CAMINHO_DEPOIS}"
-    )
-
-    exit()
-
-
-if imagemAntes.shape != imagemDepois.shape:
-
-    print(
-        "Erro: as duas imagens precisam "
-        "ter o mesmo tamanho."
-    )
-
-    exit()
-
-
-print("Comparando imagens...")
-
-
-contornos, mascara = detectarMudanca(
-    imagemAntes,
-    imagemDepois
-)
-
-
-print(
-    f"Contornos alterados encontrados: "
-    f"{len(contornos)}"
-)
-
-
-if len(contornos) == 0:
-
-    print(
-        "Nenhuma mudança relevante encontrada."
-    )
-
-    exit()
-
-
-caixasFundidas = fundirCaixas(
-    contornos
-)
-
-
-print(
-    f"Regiões finais após fusão: "
-    f"{len(caixasFundidas)}"
-)
-
-
-regioes = criarRecortesPorCaixa(
-    imagemAntes,
-    imagemDepois,
-    caixasFundidas
-)
-
-
-visualizacao = imagemDepois.copy()
-
-
-for regiao in regioes:
-
-    cv2.rectangle(
-        visualizacao,
-        (
-            regiao["x"],
-            regiao["y"]
-        ),
-        (
-            regiao["xMax"],
-            regiao["yMax"]
-        ),
-        (0, 255, 0),
-        2
+        f"Regiões finais após fusão: "
+        f"{len(caixasFundidas)}"
     )
 
 
-cv2.imshow(
-    "Mascara de mudancas",
-    mascara
-)
-
-cv2.imshow(
-    "Mudancas detectadas",
-    visualizacao
-)
-
-
-resultadosRegioes = []
-
-tempoTotalIA = 0
-
-
-for regiao in regioes:
-
-    numero = regiao["numero"]
-
-    caminhoAntes = os.path.join(
-        PASTA_IMAGENS,
-        f"regiao_{numero}_antes.png"
-    )
-
-    caminhoDepois = os.path.join(
-        PASTA_IMAGENS,
-        f"regiao_{numero}_depois.png"
-    )
-
-    cv2.imwrite(
-        caminhoAntes,
-        regiao["antes"]
-    )
-
-    cv2.imwrite(
-        caminhoDepois,
-        regiao["depois"]
-    )
-
-    cv2.imshow(
-        f"Regiao {numero} - ANTES",
-        regiao["antes"]
-    )
-
-    cv2.imshow(
-        f"Regiao {numero} - DEPOIS",
-        regiao["depois"]
+    regioes = criarRecortesPorCaixa(
+        imagemAntes,
+        imagemDepois,
+        caixasFundidas
     )
 
 
-    print("\n=========================")
-    print(f"REGIÃO {numero}")
+    visualizacao = imagemDepois.copy()
+
+
+    for regiao in regioes:
+
+        cv2.rectangle(
+            visualizacao,
+            (
+                regiao["x"],
+                regiao["y"]
+            ),
+            (
+                regiao["xMax"],
+                regiao["yMax"]
+            ),
+            (0, 255, 0),
+            2
+        )
+
+
+    if exibir_janelas:
+        cv2.imshow(
+            "Mascara de mudancas",
+            mascara
+        )
+
+        cv2.imshow(
+            "Mudancas detectadas",
+            visualizacao
+        )
+
+
+    resultadosRegioes = []
+
+    tempoTotalIA = 0
+
+
+    for regiao in regioes:
+
+        numero = regiao["numero"]
+
+        caminhoAntes = os.path.join(
+            PASTA_IMAGENS,
+            f"regiao_{numero}_antes.png"
+        )
+
+        caminhoDepois = os.path.join(
+            PASTA_IMAGENS,
+            f"regiao_{numero}_depois.png"
+        )
+
+        cv2.imwrite(
+            caminhoAntes,
+            regiao["antes"]
+        )
+
+        cv2.imwrite(
+            caminhoDepois,
+            regiao["depois"]
+        )
+
+        if exibir_janelas:
+            cv2.imshow(
+                f"Regiao {numero} - ANTES",
+                regiao["antes"]
+            )
+
+            cv2.imshow(
+                f"Regiao {numero} - DEPOIS",
+                regiao["depois"]
+            )
+
+
+        print("\n=========================")
+        print(f"REGIÃO {numero}")
+        print("=========================")
+
+
+        print("\nGemma analisando ANTES...")
+
+        inicioAntes = time.time()
+
+        respostaAntesTexto = analisarGemma(
+            caminhoAntes
+        )
+
+        fimAntes = time.time()
+
+        tempoAntes = (
+            fimAntes - inicioAntes
+        )
+
+
+        print("\nResultado ANTES:")
+
+        print(
+            respostaAntesTexto
+        )
+
+
+        respostaAntes = interpretarResposta(
+            respostaAntesTexto
+        )
+
+
+        print("\nGemma analisando DEPOIS...")
+
+        inicioDepois = time.time()
+
+        respostaDepoisTexto = analisarGemma(
+            caminhoDepois
+        )
+
+        fimDepois = time.time()
+
+        tempoDepois = (
+            fimDepois - inicioDepois
+        )
+
+
+        print("\nResultado DEPOIS:")
+
+        print(
+            respostaDepoisTexto
+        )
+
+
+        respostaDepois = interpretarResposta(
+            respostaDepoisTexto
+        )
+
+
+        tipoMudanca = decidirMudancaLocal(
+            respostaAntes,
+            respostaDepois
+        )
+
+
+        tempoRegiao = (
+            tempoAntes
+            +
+            tempoDepois
+        )
+
+
+        tempoTotalIA += tempoRegiao
+
+
+        resultadosRegioes.append({
+            "regiao": numero,
+            "tipo": tipoMudanca,
+            "antes": respostaAntes,
+            "depois": respostaDepois,
+            "tempoAntes": tempoAntes,
+            "tempoDepois": tempoDepois
+        })
+
+
+    print("\n")
+    print("=========================")
+    print("ANÁLISE DAS REGIÕES")
     print("=========================")
 
 
-    print("\nGemma analisando ANTES...")
+    for resultado in resultadosRegioes:
 
-    inicioAntes = time.time()
-
-    respostaAntesTexto = analisarGemma(
-        caminhoAntes
-    )
-
-    fimAntes = time.time()
-
-    tempoAntes = (
-        fimAntes - inicioAntes
-    )
-
-
-    print("\nResultado ANTES:")
-
-    print(
-        respostaAntesTexto
-    )
-
-
-    respostaAntes = interpretarResposta(
-        respostaAntesTexto
-    )
-
-
-    print("\nGemma analisando DEPOIS...")
-
-    inicioDepois = time.time()
-
-    respostaDepoisTexto = analisarGemma(
-        caminhoDepois
-    )
-
-    fimDepois = time.time()
-
-    tempoDepois = (
-        fimDepois - inicioDepois
-    )
-
-
-    print("\nResultado DEPOIS:")
-
-    print(
-        respostaDepoisTexto
-    )
-
-
-    respostaDepois = interpretarResposta(
-        respostaDepoisTexto
-    )
-
-
-    tipoMudanca = decidirMudancaLocal(
-        respostaAntes,
-        respostaDepois
-    )
-
-
-    tempoRegiao = (
-        tempoAntes
-        +
-        tempoDepois
-    )
-
-
-    tempoTotalIA += tempoRegiao
-
-
-    resultadosRegioes.append({
-        "regiao": numero,
-        "tipo": tipoMudanca,
-        "antes": respostaAntes,
-        "depois": respostaDepois,
-        "tempoAntes": tempoAntes,
-        "tempoDepois": tempoDepois
-    })
-
-
-print("\n")
-print("=========================")
-print("ANÁLISE DAS REGIÕES")
-print("=========================")
-
-
-for resultado in resultadosRegioes:
-
-    print(
-        f"\nRegião {resultado['regiao']}: "
-        f"{resultado['tipo']}"
-    )
-
-
-eventosFinais = consolidarEventos(
-    resultadosRegioes
-)
-
-
-print("\n")
-print("=========================")
-print("RESULTADO FINAL")
-print("=========================")
-
-
-if len(eventosFinais) == 0:
-
-    print(
-        "Nenhuma mudança relevante encontrada."
-    )
-
-
-for i, evento in enumerate(
-    eventosFinais,
-    start=1
-):
-
-    print(
-        f"\nEvento {i}:"
-    )
-
-    print(
-        f"Tipo de mudança: "
-        f"{evento['tipo']}"
-    )
-
-
-    if evento["tipo"] == "Entrada":
-
-        mostrarProduto(
-            evento["produto"]
+        print(
+            f"\nRegião {resultado['regiao']}: "
+            f"{resultado['tipo']}"
         )
 
 
-    elif evento["tipo"] == "Retirada":
+    eventosFinais = consolidarEventos(
+        resultadosRegioes
+    )
 
-        mostrarProduto(
-            evento["produto"]
+
+    print("\n")
+    print("=========================")
+    print("RESULTADO FINAL")
+    print("=========================")
+
+
+    if len(eventosFinais) == 0:
+
+        print(
+            "Nenhuma mudança relevante encontrada."
         )
 
 
-    elif evento["tipo"] == "Movimento":
+    for i, evento in enumerate(
+        eventosFinais,
+        start=1
+    ):
 
-        mostrarProduto(
-            evento["produto"]
+        print(
+            f"\nEvento {i}:"
         )
 
         print(
-            f"Região inicial: "
-            f"{evento['regiaoAntes']}"
+            f"Tipo de mudança: "
+            f"{evento['tipo']}"
         )
 
+
+        if evento["tipo"] == "Entrada":
+
+            mostrarProduto(
+                evento["produto"]
+            )
+
+
+        elif evento["tipo"] == "Retirada":
+
+            mostrarProduto(
+                evento["produto"]
+            )
+
+
+        elif evento["tipo"] == "Movimento":
+
+            mostrarProduto(
+                evento["produto"]
+            )
+
+            print(
+                f"Região inicial: "
+                f"{evento['regiaoAntes']}"
+            )
+
+            print(
+                f"Região final: "
+                f"{evento['regiaoDepois']}"
+            )
+
+
+        elif evento["tipo"] == "Substituição":
+
+            print(
+                "Produto retirado:"
+            )
+
+            mostrarProduto(
+                evento["antes"]
+            )
+
+            print(
+                "\nProduto adicionado:"
+            )
+
+            mostrarProduto(
+                evento["depois"]
+            )
+
+    # Preparação dos eventos para o backend
+
+    interacao = montar_interacao(eventosFinais)
+
+    print("\n")
+    print("=========================")
+    print("JSON PARA O BACKEND")
+    print("=========================")
+
+    if interacao is None:
+        print("Nenhum evento de inventário para enviar.")
+    else:
         print(
-            f"Região final: "
-            f"{evento['regiaoDepois']}"
+            json.dumps(
+                interacao,
+                indent=2,
+                ensure_ascii=False
+            )
         )
+    # Envio dos eventos para o backend
+    if ENVIAR_PARA_API and interacao is not None:
+        print("\nEnviando interação para o backend...")
+
+        resposta_api = enviar_interacao(interacao)
+
+        if resposta_api is not None:
+            print("Resposta do backend:")
+            print(json.dumps(resposta_api, indent=2, ensure_ascii=False))
 
 
-    elif evento["tipo"] == "Substituição":
-
-        print(
-            "Produto retirado:"
-        )
-
-        mostrarProduto(
-            evento["antes"]
-        )
-
-        print(
-            "\nProduto adicionado:"
-        )
-
-        mostrarProduto(
-            evento["depois"]
-        )
-
-# Preparação dos eventos para o backend
-
-interacao = montar_interacao(eventosFinais)
-
-print("\n")
-print("=========================")
-print("JSON PARA O BACKEND")
-print("=========================")
-
-if interacao is None:
-    print("Nenhum evento de inventário para enviar.")
-else:
     print(
-        json.dumps(
-            interacao,
-            indent=2,
-            ensure_ascii=False
-        )
+        f"\nTempo total da IA: "
+        f"{tempoTotalIA:.2f} segundos"
     )
-# Envio dos eventos para o backend
-if ENVIAR_PARA_API and interacao is not None:
-    print("\nEnviando interação para o backend...")
-
-    resposta_api = enviar_interacao(interacao)
-
-    if resposta_api is not None:
-        print("Resposta do backend:")
-        print(json.dumps(resposta_api, indent=2, ensure_ascii=False))
 
 
-print(
-    f"\nTempo total da IA: "
-    f"{tempoTotalIA:.2f} segundos"
-)
+    if exibir_janelas:
+        print("\nPressione qualquer tecla nas imagens para finalizar.")
 
 
-print(
-    "\nPressione qualquer tecla "
-    "nas imagens para finalizar."
-)
+    if exibir_janelas:
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
 
+    return eventosFinais
 
-cv2.waitKey(0)
-
-cv2.destroyAllWindows()
+if __name__ == "__main__":
+    processar_imagens()
