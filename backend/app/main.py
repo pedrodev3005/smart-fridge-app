@@ -34,6 +34,7 @@ from app.schemas import (
     NutritionCreateRequest,
     VisionInteractionRequest,
     VisionInteractionResponse,
+    RecipeSuggestionResponse,
 )
 from app.inventory_service import (
     InsufficientInventoryError,
@@ -64,7 +65,7 @@ from app.vision_service import (
     VisionInteractionAlreadyProcessedError,
     process_vision_interaction,
 )
-
+from app.recipe_service import list_recipe_suggestions
 
 Base.metadata.create_all(bind=engine)
 
@@ -667,3 +668,11 @@ def register_product(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Os dados do produto violam as restrições do banco.",
         )
+
+
+@app.get(
+    "/recipes/suggestions",
+    response_model=list[RecipeSuggestionResponse],
+)
+def get_recipe_suggestions(db: DbSession):
+    return list_recipe_suggestions(db)
