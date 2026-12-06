@@ -670,3 +670,32 @@ class NutritionResponse(NutritionBase):
     id: int
     product_id: int
     product: ProductResponse
+
+
+class RecipeIngredientResponse(BaseModel):
+    name: str
+    available: bool
+
+
+class RecipeSuggestionResponse(BaseModel):
+    id: str
+    name: str
+
+    ingredients_available: int = Field(
+        ge=0,
+    )
+    ingredients_total: int = Field(
+        ge=1,
+    )
+
+    missing_ingredients: list[str]
+
+    estimated_calories: int | None = Field(
+        default=None,
+        ge=0,
+    )
+
+    can_make: bool
+
+    ingredients: list[RecipeIngredientResponse]
+    instructions: list[str]
