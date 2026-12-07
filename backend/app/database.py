@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +20,26 @@ TURSO_DATABASE_URL = os.getenv("TURSO_DATABASE_URL")
 TURSO_AUTH_TOKEN = os.getenv("TURSO_AUTH_TOKEN")
 
 
-if DATABASE_MODE not in {"local", "turso"}:
+if DATABASE_MODE not in {"local", "turso", "test"}:
     raise RuntimeError(
-        "DATABASE_MODE deve ser 'local' ou 'turso'."
+        "DATABASE_MODE deve ser 'local', 'turso' ou 'test'."
     )
 
 
-if DATABASE_MODE == "turso":
+if DATABASE_MODE == "test":
+    DATABASE_URL = "sqlite://"
+
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={
+            "check_same_thread": False,
+        },
+        poolclass=StaticPool,
+    )
+
+    USING_TURSO = False
+
+elif DATABASE_MODE == "turso":
     if not TURSO_DATABASE_URL or not TURSO_AUTH_TOKEN:
         raise RuntimeError(
             "TURSO_DATABASE_URL e TURSO_AUTH_TOKEN "

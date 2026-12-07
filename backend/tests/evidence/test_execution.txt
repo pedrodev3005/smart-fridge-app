@@ -1,0 +1,151 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /Users/pedrolucena/smart-fridge-app/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/pedrolucena/smart-fridge-app/backend
+configfile: pytest.ini
+plugins: cov-7.1.0, anyio-4.14.2
+collecting ... collected 106 items
+
+tests/integration/test_inventory_api.py::test_ct06_first_entry PASSED    [  0%]
+tests/integration/test_inventory_api.py::test_ct07_additional_entry PASSED [  1%]
+tests/integration/test_inventory_api.py::test_ct08_partial_exit PASSED   [  2%]
+tests/integration/test_inventory_api.py::test_ct09_total_exit PASSED     [  3%]
+tests/integration/test_inventory_api.py::test_ct10_insufficient_inventory PASSED [  4%]
+tests/integration/test_inventory_api.py::test_ct11_invalid_quantity[0] PASSED [  5%]
+tests/integration/test_inventory_api.py::test_ct11_invalid_quantity[-1] PASSED [  6%]
+tests/integration/test_inventory_api.py::test_ct11_invalid_quantity[1.5] PASSED [  7%]
+tests/integration/test_inventory_api.py::test_ct11_invalid_quantity[True] PASSED [  8%]
+tests/integration/test_inventory_api.py::test_ct11_invalid_quantity[2] PASSED [  9%]
+tests/integration/test_inventory_api.py::test_movement_unknown_product PASSED [ 10%]
+tests/integration/test_inventory_api.py::test_exit_without_inventory PASSED [ 11%]
+tests/integration/test_products_api.py::test_ct01_create_product PASSED  [ 12%]
+tests/integration/test_products_api.py::test_ct02_create_product_without_name PASSED [ 13%]
+tests/integration/test_products_api.py::test_ct03_create_product_invalid_name[] PASSED [ 14%]
+tests/integration/test_products_api.py::test_ct03_create_product_invalid_name[ ] PASSED [ 15%]
+tests/integration/test_products_api.py::test_ct03_create_product_invalid_name[A] PASSED [ 16%]
+tests/integration/test_products_api.py::test_ct04_create_product_invalid_category PASSED [ 16%]
+tests/integration/test_products_api.py::test_ct05_list_products PASSED   [ 17%]
+tests/integration/test_products_api.py::test_create_duplicate_product PASSED [ 18%]
+tests/integration/test_products_api.py::test_create_normalized_duplicate_product PASSED [ 19%]
+tests/integration/test_unknown_products_api.py::test_ct12_create_pending PASSED [ 20%]
+tests/integration/test_unknown_products_api.py::test_ct13_list_pending_products PASSED [ 21%]
+tests/integration/test_unknown_products_api.py::test_ct14_resolve_pending PASSED [ 22%]
+tests/integration/test_unknown_products_api.py::test_ct15_dismiss_pending PASSED [ 23%]
+tests/integration/test_unknown_products_api.py::test_ct16_reprocess_reviewed_pending[resolve-resolve] PASSED [ 24%]
+tests/integration/test_unknown_products_api.py::test_ct16_reprocess_reviewed_pending[resolve-dismiss] PASSED [ 25%]
+tests/integration/test_unknown_products_api.py::test_ct16_reprocess_reviewed_pending[dismiss-resolve] PASSED [ 26%]
+tests/integration/test_unknown_products_api.py::test_ct16_reprocess_reviewed_pending[dismiss-dismiss] PASSED [ 27%]
+tests/integration/test_unknown_products_api.py::test_resolve_with_adjusted_quantity PASSED [ 28%]
+tests/integration/test_unknown_products_api.py::test_filter_pending_by_status PASSED [ 29%]
+tests/integration/test_unknown_products_api.py::test_review_nonexistent_pending PASSED [ 30%]
+tests/integration/test_unknown_products_api.py::test_resolve_with_nonexistent_product PASSED [ 31%]
+tests/integration/test_unknown_products_api.py::test_resolve_exit_with_insufficient_inventory PASSED [ 32%]
+tests/integration/test_vision_api.py::test_ct17_automatic_entry PASSED   [ 33%]
+tests/integration/test_vision_api.py::test_ct18_unknown_product_pending PASSED [ 33%]
+tests/integration/test_vision_api.py::test_ct19_confirmation_required PASSED [ 34%]
+tests/integration/test_vision_api.py::test_ct20_duplicate_interaction PASSED [ 35%]
+tests/integration/test_vision_api.py::test_insufficient_confidence[medium] PASSED [ 36%]
+tests/integration/test_vision_api.py::test_insufficient_confidence[low] PASSED [ 37%]
+tests/integration/test_vision_api.py::test_insufficient_confidence[not_informed] PASSED [ 38%]
+tests/integration/test_vision_api.py::test_automatic_exit PASSED         [ 39%]
+tests/integration/test_vision_api.py::test_automatic_exit_without_inventory PASSED [ 40%]
+tests/integration/test_vision_api.py::test_automatic_exit_insufficient_inventory PASSED [ 41%]
+tests/integration/test_vision_api.py::test_multiple_events_in_interaction PASSED [ 42%]
+tests/integration/test_vision_api.py::test_event_without_product_information PASSED [ 43%]
+tests/unit/test_inventory.py::test_ct11_invalid_quantity[0] PASSED       [ 44%]
+tests/unit/test_inventory.py::test_ct11_invalid_quantity[-1] PASSED      [ 45%]
+tests/unit/test_inventory.py::test_ct11_invalid_quantity[1.5] PASSED     [ 46%]
+tests/unit/test_inventory.py::test_ct11_invalid_quantity[True] PASSED    [ 47%]
+tests/unit/test_inventory.py::test_ct11_invalid_quantity[2] PASSED       [ 48%]
+tests/unit/test_inventory.py::test_valid_quantity[1] PASSED              [ 49%]
+tests/unit/test_inventory.py::test_valid_quantity[3] PASSED              [ 50%]
+tests/unit/test_inventory.py::test_valid_quantity[100] PASSED            [ 50%]
+tests/unit/test_inventory.py::test_invalid_product_id[0] PASSED          [ 51%]
+tests/unit/test_inventory.py::test_invalid_product_id[-1] PASSED         [ 52%]
+tests/unit/test_inventory.py::test_invalid_product_id[True] PASSED       [ 53%]
+tests/unit/test_inventory.py::test_invalid_product_id[1] PASSED          [ 54%]
+tests/unit/test_inventory.py::test_valid_product_id PASSED               [ 55%]
+tests/unit/test_inventory.py::test_valid_movement_type[entry] PASSED     [ 56%]
+tests/unit/test_inventory.py::test_valid_movement_type[exit] PASSED      [ 57%]
+tests/unit/test_inventory.py::test_invalid_movement_type[entry] PASSED   [ 58%]
+tests/unit/test_inventory.py::test_invalid_movement_type[invalid] PASSED [ 59%]
+tests/unit/test_inventory.py::test_invalid_movement_type[None] PASSED    [ 60%]
+tests/unit/test_products.py::test_ct01_valid_product_data PASSED         [ 61%]
+tests/unit/test_products.py::test_ct02_missing_product_name PASSED       [ 62%]
+tests/unit/test_products.py::test_ct03_invalid_product_name[] PASSED     [ 63%]
+tests/unit/test_products.py::test_ct03_invalid_product_name[ ] PASSED    [ 64%]
+tests/unit/test_products.py::test_ct03_invalid_product_name[A] PASSED    [ 65%]
+tests/unit/test_products.py::test_ct04_invalid_product_category PASSED   [ 66%]
+tests/unit/test_products.py::test_product_name_valid_boundaries[2] PASSED [ 66%]
+tests/unit/test_products.py::test_product_name_valid_boundaries[100] PASSED [ 67%]
+tests/unit/test_products.py::test_product_name_above_maximum PASSED      [ 68%]
+tests/unit/test_products.py::test_product_data_normalization PASSED      [ 69%]
+tests/unit/test_products.py::test_normalize_for_match[  CAF\xc9   Torrado  -cafe torrado] PASSED [ 70%]
+tests/unit/test_products.py::test_normalize_for_match[PIRACANJUBA-piracanjuba] PASSED [ 71%]
+tests/unit/test_products.py::test_normalize_for_match[Ma\xe7\xe3-maca] PASSED [ 72%]
+tests/unit/test_products.py::test_normalize_for_match[None-None] PASSED  [ 73%]
+tests/unit/test_unknown_products.py::test_ct12_valid_pending_data PASSED [ 74%]
+tests/unit/test_unknown_products.py::test_invalid_image_path[] PASSED    [ 75%]
+tests/unit/test_unknown_products.py::test_invalid_image_path[ ] PASSED   [ 76%]
+tests/unit/test_unknown_products.py::test_invalid_pending_quantity[0] PASSED [ 77%]
+tests/unit/test_unknown_products.py::test_invalid_pending_quantity[-1] PASSED [ 78%]
+tests/unit/test_unknown_products.py::test_ct14_valid_resolution_data PASSED [ 79%]
+tests/unit/test_unknown_products.py::test_invalid_resolved_quantity[0] PASSED [ 80%]
+tests/unit/test_unknown_products.py::test_invalid_resolved_quantity[-1] PASSED [ 81%]
+tests/unit/test_unknown_products.py::test_invalid_resolved_product_id[0] PASSED [ 82%]
+tests/unit/test_unknown_products.py::test_invalid_resolved_product_id[-1] PASSED [ 83%]
+tests/unit/test_unknown_products.py::test_get_pending_product PASSED     [ 83%]
+tests/unit/test_unknown_products.py::test_unknown_product_not_found PASSED [ 84%]
+tests/unit/test_unknown_products.py::test_ct16_already_reviewed_pending[resolved] PASSED [ 85%]
+tests/unit/test_unknown_products.py::test_ct16_already_reviewed_pending[dismissed] PASSED [ 86%]
+tests/unit/test_vision.py::test_ct17_allow_automatic_processing PASSED   [ 87%]
+tests/unit/test_vision.py::test_ct18_unknown_product PASSED              [ 88%]
+tests/unit/test_vision.py::test_ct19_confirmation_required PASSED        [ 89%]
+tests/unit/test_vision.py::test_insufficient_confidence[medium] PASSED   [ 90%]
+tests/unit/test_vision.py::test_insufficient_confidence[low] PASSED      [ 91%]
+tests/unit/test_vision.py::test_insufficient_confidence[not_informed] PASSED [ 92%]
+tests/unit/test_vision.py::test_exact_product_match PASSED               [ 93%]
+tests/unit/test_vision.py::test_single_candidate_without_brand PASSED    [ 94%]
+tests/unit/test_vision.py::test_single_candidate_with_different_brand PASSED [ 95%]
+tests/unit/test_vision.py::test_multiple_product_candidates PASSED       [ 96%]
+tests/unit/test_vision.py::test_no_product_match PASSED                  [ 97%]
+tests/unit/test_vision.py::test_missing_vision_product[None] PASSED      [ 98%]
+tests/unit/test_vision.py::test_missing_vision_product[vision_product1] PASSED [ 99%]
+tests/unit/test_vision.py::test_ct20_duplicate_interaction PASSED        [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/anyio/pytest_plugin.py:14
+  /Users/pedrolucena/smart-fridge-app/backend/.venv/lib/python3.14/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/pedrolucena/smart-fridge-app/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/pedrolucena/smart-fridge-app/backend/tests/evidence/results.xml -
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.4-final-0 _______________
+
+Name                             Stmts   Miss  Cover   Missing
+--------------------------------------------------------------
+app/database.py                     44     12    73%   24, 42-73
+app/enums.py                        33      0   100%
+app/event_service.py                15      0   100%
+app/inventory_service.py            72      1    99%   137
+app/main.py                        195     63    68%   98, 156-166, 197-206, 246, 297-306, 368-369, 381-390, 449-450, 456-457, 463-464, 490-499, 518-523, 541, 566-588, 611-634, 665-666
+app/models.py                       69      0   100%
+app/nutrition_seed.py               22     22     0%   1-65
+app/nutrition_service.py            22     11    50%   12, 32-60
+app/product_service.py              53      6    89%   60-62, 120-127
+app/schemas.py                     225     43    81%   38, 49, 54, 66, 69, 142, 187, 197, 288, 295, 300, 305, 328, 412, 422, 428, 436, 441, 447, 455, 495, 500, 505, 511, 516, 535, 588-599, 604-611, 619-624, 628-642
+app/unknown_product_service.py      52      0   100%
+app/vision_service.py               70      0   100%
+--------------------------------------------------------------
+TOTAL                              872    158    82%
+Coverage HTML written to dir tests/evidence/coverage
+Coverage XML written to file tests/evidence/coverage.xml
+======================= 106 passed, 2 warnings in 0.95s ========================
