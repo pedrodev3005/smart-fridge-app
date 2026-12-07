@@ -819,3 +819,301 @@ button:disabled {
     align-items: flex-start;
   }
 }
+
+/* Receitas */
+
+.recipes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.recipes-header p {
+  margin: 6px 0 0;
+  color: #777064;
+  font-size: 14px;
+}
+
+.recipes-header button {
+  flex-shrink: 0;
+}
+
+.recipe-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.recipe-heading h2 {
+  font-size: 20px;
+}
+
+.recipe-status {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.recipe-ready {
+  background: #e9efdf;
+  color: #536747;
+}
+
+.recipe-missing {
+  background: #f6f0dd;
+  color: #8b7844;
+}
+
+.recipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 12px;
+  color: #777064;
+  font-size: 13px;
+}
+
+.recipe-progress {
+  height: 5px;
+  background: #efebe1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.recipe-progress-fill {
+  height: 100%;
+  background: #dfc45c;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.recipe-ingredients {
+  margin-top: 24px;
+}
+
+.recipe-ingredients h3,
+.recipe-instructions h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.recipe-ingredient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #efebe1;
+  font-size: 14px;
+}
+
+.recipe-ingredient:last-child {
+  border-bottom: none;
+}
+
+.recipe-ingredient small {
+  margin-left: auto;
+  color: #81796b;
+  font-size: 12px;
+}
+
+.ingredient-available,
+.ingredient-missing {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ingredient-available {
+  background: #e9efdf;
+  color: #536747;
+}
+
+.ingredient-missing {
+  background: #f2eee5;
+  color: #958875;
+}
+
+.recipe-details-button {
+  margin-top: 20px;
+}
+
+.recipe-instructions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #efebe1;
+}
+
+.recipe-instructions ol {
+  padding-left: 22px;
+  margin-bottom: 0;
+}
+
+.recipe-instructions li {
+  padding-left: 4px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #514c42;
+}
+
+@media (max-width: 600px) {
+  .recipes-header,
+  .recipe-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recipe-ingredient small {
+    font-size: 11px;
+  }
+}
+
+/* Pendências */
+
+.pending-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid #efebe1;
+}
+
+.pending-item:last-child {
+  border-bottom: none;
+}
+
+.pending-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 48%;
+}
+
+.pending-actions label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #777064;
+}
+
+.pending-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pending-dismiss {
+  background: transparent;
+  border: 1px solid #ded8ca;
+  color: #777064;
+}
+
+.pending-dismiss:hover {
+  background: #f5f1e8;
+  border-color: #c9c1af;
+}
+
+@media (max-width: 600px) {
+  .pending-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .pending-actions {
+    width: 100%;
+  }
+
+  .pending-buttons button {
+    flex: 1;
+  }
+}
+
+/* Cadastro de produto pela tela de pendências */
+
+.pending-entry {
+  padding: 20px 0;
+  border-bottom: 1px solid #efebe1;
+}
+
+.pending-entry:last-child {
+  border-bottom: none;
+}
+
+.pending-entry .pending-item {
+  padding: 0;
+  border-bottom: none;
+}
+
+.pending-new-product {
+  align-self: flex-start;
+  background: #ffebb0;
+  border: 1px solid #dfc968;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #3b3420;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.pending-new-product:hover {
+  background: #f6dc82;
+  border-color: #d5b84c;
+}
+
+.pending-new-form {
+  margin-top: 20px;
+  padding: 20px;
+  background: #fffdf7;
+  border: 1px solid #ebe3ca;
+  border-radius: 12px;
+}
+
+.pending-new-form h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2f2c25;
+}
+
+.pending-new-form p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #777064;
+}
+
+.pending-new-form form {
+  margin-top: 18px;
+}
+
+.pending-new-form .pending-form-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .pending-new-form {
+    padding: 16px;
+  }
+
+  .pending-form-buttons button {
+    width: 100%;
+  }
+}
