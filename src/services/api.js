@@ -1,7 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL
 
 export async function getHealth() {
-  const response = await fetch(`${API_URL}/health`)
+  const response = await fetch(`${API_URL}/health`, {
+    cache: 'no-store',
+  })
 
   if (!response.ok) {
     throw new Error('Erro ao acessar a API')
@@ -11,7 +13,9 @@ export async function getHealth() {
 }
 
 export async function getProducts() {
-  const response = await fetch(`${API_URL}/products`)
+  const response = await fetch(`${API_URL}/products`, {
+  cache: 'no-store',
+})
 
   if (!response.ok) {
     throw new Error('Erro ao buscar produtos')
@@ -21,7 +25,9 @@ export async function getProducts() {
 }
 
 export async function getInventory() {
-  const response = await fetch(`${API_URL}/inventory`)
+  const response = await fetch(`${API_URL}/inventory`, {
+    cache: 'no-store',
+  })
 
   if (!response.ok) {
     throw new Error('Erro ao buscar inventário')
@@ -31,7 +37,9 @@ export async function getInventory() {
 }
 
 export async function getEvents() {
-  const response = await fetch(`${API_URL}/events`)
+  const response = await fetch(`${API_URL}/events`, {
+    cache: 'no-store',
+  })
 
   if (!response.ok) {
     throw new Error('Erro ao buscar eventos')
@@ -41,10 +49,24 @@ export async function getEvents() {
 }
 
 export async function getUnknownProducts() {
-  const response = await fetch(`${API_URL}/unknown-products`)
+  const response = await fetch(`${API_URL}/unknown-products`, {
+  cache: 'no-store',
+})
 
   if (!response.ok) {
     throw new Error('Erro ao buscar pendências')
+  }
+
+  return response.json()
+}
+
+export async function getRecipeSuggestions() {
+  const response = await fetch(`${API_URL}/recipes/suggestions`, {
+  cache: 'no-store',
+})
+
+  if (!response.ok) {
+    throw new Error('Erro ao buscar sugestões de receitas')
   }
 
   return response.json()

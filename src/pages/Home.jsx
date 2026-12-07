@@ -18,7 +18,7 @@ function Home({
   )
 
   const eventosOrdenados = [...eventos].sort(
-    (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+    (a, b) => Number(b.id) - Number(a.id)
   )
 
   const ultimoEvento = eventosOrdenados[0]
@@ -26,13 +26,23 @@ function Home({
   function formatarData(timestamp) {
     if (!timestamp) return ''
 
-    return new Date(timestamp).toLocaleString('pt-BR', {
+    const data = new Date(timestamp)
+
+    if (Number.isNaN(data.getTime())) {
+      return ''
+    }
+
+    return data.toLocaleString('pt-BR', {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
     })
   }
+
+  const dataUltimoEvento = formatarData(
+    ultimoEvento?.timestamp
+  )
 
   return (
     <main className="content">
@@ -42,7 +52,9 @@ function Home({
         <h2>
           {carregandoInventario
             ? 'Carregando...'
-            : `${quantidadeTotal} ${quantidadeTotal === 1 ? 'item' : 'itens'}`}
+            : `${quantidadeTotal} ${
+                quantidadeTotal === 1 ? 'item' : 'itens'
+              }`}
         </h2>
 
         <p>Inventário atualizado automaticamente</p>
@@ -66,7 +78,9 @@ function Home({
 
                   <span>
                     {item.quantity}{' '}
-                    {item.quantity === 1 ? 'unidade' : 'unidades'}
+                    {item.quantity === 1
+                      ? 'unidade'
+                      : 'unidades'}
                   </span>
                 </div>
               </div>
@@ -85,59 +99,66 @@ function Home({
         ) : (
           <div className="event">
             <div className="event-icon">
-              {ultimoEvento.event_type === 'entry' ? '+' : '−'}
+              {ultimoEvento.event_type === 'entry'
+                ? '+'
+                : '−'}
             </div>
 
             <div>
               <strong>
-                {ultimoEvento.product.name}{' '}
                 {ultimoEvento.event_type === 'entry'
-                  ? 'adicionado'
-                  : 'retirado'}
+                  ? 'Entrada de'
+                  : 'Retirada de'}{' '}
+                {ultimoEvento.product?.name ||
+                  'Produto não identificado'}
               </strong>
 
               <p>
                 {ultimoEvento.quantity}{' '}
-                {ultimoEvento.quantity === 1 ? 'unidade' : 'unidades'}
-                {' · '}
-                {formatarData(ultimoEvento.timestamp)}
+                {ultimoEvento.quantity === 1
+                  ? 'unidade'
+                  : 'unidades'}
+
+                {dataUltimoEvento &&
+                  ` · ${dataUltimoEvento}`}
               </p>
             </div>
           </div>
         )}
       </section>
 
-      {!carregandoPendencias && pendenciasAtivas.length > 0 && (
-        <section className="card pending-home-card">
-          <div>
-            <h2>
-              {pendenciasAtivas.length === 1
-                ? '1 pendência'
-                : `${pendenciasAtivas.length} pendências`}
-            </h2>
+      {!carregandoPendencias &&
+        pendenciasAtivas.length > 0 && (
+          <section className="card pending-home-card">
+            <div>
+              <h2>
+                {pendenciasAtivas.length === 1
+                  ? '1 pendência'
+                  : `${pendenciasAtivas.length} pendências`}
+              </h2>
 
-            <p>
-              {pendenciasAtivas.length === 1
-                ? 'Uma detecção precisa da sua revisão.'
-                : 'Algumas detecções precisam da sua revisão.'}
-            </p>
-          </div>
+              <p>
+                {pendenciasAtivas.length === 1
+                  ? 'Uma detecção precisa da sua revisão.'
+                  : 'Algumas detecções precisam da sua revisão.'}
+              </p>
+            </div>
 
-          <Link
-            className="primary-button notification-link"
-            to="/pendencias"
-          >
-            Revisar
-          </Link>
-        </section>
-      )}
+            <Link
+              className="primary-button notification-link"
+              to="/pendencias"
+            >
+              Revisar
+            </Link>
+          </section>
+        )}
 
       <section className="card">
         <h2>Receitas para você</h2>
 
         <p>
-          Descubra receitas que podem ser preparadas com os produtos
-          disponíveis na sua geladeira.
+          Descubra receitas que podem ser preparadas com
+          os produtos disponíveis na sua geladeira.
         </p>
 
         <Link

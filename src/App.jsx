@@ -99,10 +99,28 @@ function App() {
   }
 
   useEffect(() => {
-    carregarInventario()
-    carregarProdutos()
-    carregarEventos()
-    carregarPendencias()
+    let ativo = true
+    let timer
+
+    async function atualizarDados() {
+      await Promise.all([
+        carregarInventario(),
+        carregarProdutos(),
+        carregarEventos(),
+        carregarPendencias(),
+      ])
+
+      if (ativo) {
+        timer = setTimeout(atualizarDados, 10000)
+      }
+    }
+
+    atualizarDados()
+
+    return () => {
+      ativo = false
+      clearTimeout(timer)
+    }
   }, [])
 
   return (
@@ -190,6 +208,7 @@ function App() {
                 recarregarPendencias={carregarPendencias}
                 recarregarInventario={carregarInventario}
                 recarregarEventos={carregarEventos}
+                recarregarProdutos={carregarProdutos}
               />
             }
           />
